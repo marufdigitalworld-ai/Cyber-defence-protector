@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Cyber Defence Suite</title>
+  <!-- Advanced Security CSP -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- QR Scanner & Generator -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981;
+      --border: #1f2937;
+    }
+    body.light {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+    /* Mandatory Auth Gate */
+    #authGate {
+      position: fixed; inset: 0; background: var(--bg); z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .auth-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 420px; width: 100%; padding: 28px 22px; text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+    .auth-btn {
+      width: 100%; padding: 12px 16px; margin-top: 12px; border-radius: 10px;
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.96rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-google { background: #ffffff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #ffffff; border-color: #1877f2; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, button, input, textarea {
+      font-family: inherit; font-size: 0.95rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 12px;
+    }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+
+    nav {
+      display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px;
+      background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 12px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+
+    main { max-width: 900px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.22rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    input[type="text"], input[type="password"], textarea { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 110px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 14px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons, .manual-list { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .progress-wrap { background: var(--bg); border-radius: 10px; height: 10px; overflow: hidden; margin: 10px 0; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: var(--safe); transition: width 0.3s; }
+    .history-item { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<!-- MANDATORY GOOGLE & FACEBOOK AUTH GATE -->
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.4rem; margin-bottom:8px;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc" style="margin-top:6px;">
+      অ্যাডভান্সড সাইবার সিকিউরিটি প্ল্যাটফর্মটি ব্যবহার করতে আপনার <b>Google</b> অথবা <b>Facebook</b> অ্যাকাউন্ট দিয়ে লগইন করুন।
+    </p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook অ্যাকাউন্ট দিয়ে প্রবেশ করুন</button>
+    <p id="authStatus" style="margin-top:12px; font-size:0.85rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ দেখুন)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <span>🛡️</span>
+    <span>সুরক্ষা শিল্ড</span>
+    <span class="badge">MASTER PRO</span>
+  </div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.82rem; color:var(--safe);"></span>
+    <select id="langSelect" aria-label="Language">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="ar">العربية</option>
+    </select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.82rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং ও স্ক্যাম</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="logs">SSH লগ মনিটর</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="history">হিস্ট্রি ও ড্যাশবোর্ড</button>
+  <button data-tab="helpline">জরুরি হেল্পলাইন</button>
+  <button data-tab="manual">ম্যানুয়াল</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span>
+    <span class="pill">✔ Zero-XSS</span>
+    <span class="pill">✔ QR Isolation</span>
+    <span class="pill">✔ Breach Check (k-Anonymity)</span>
+    <span class="pill">✔ Auto-Lock (15m)</span>
+  </div>
+
+  <!-- 1. Phishing & Scam Detector -->
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <p class="desc">সন্দেহজনক URL বা মেসেজ পেস্ট করুন। প্রতিটি স্ক্যান স্বয়ংক্রিয়ভাবে হিস্ট্রি ড্যাশবোর্ডে সেভ হবে।</p>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা সন্দেহজনক মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <!-- 2. Universal QR Protector -->
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <p class="desc">ক্যামেরা বা গ্যালারির ছবি থেকে QR স্ক্যান করুন। লিংক অটো-ওপেন হবে না—আগে ফিশিং স্ক্যানারে চেক হবে।</p>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু করুন</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">
+        ছবি আপলোড করুন
+        <input type="file" id="qrFileInput" accept="image/*" style="display:none;" />
+      </label>
+    </div>
+    <div id="qr-reader"></div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য নিরাপদ লিংক বা টেক্সট লিখুন..." />
+    <button id="qrGenBtn">নিরাপদ QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <!-- 3. SSH / Server Log Monitor -->
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row">
+      <button id="analyzeLogBtn">লগ বিশ্লেষণ করুন</button>
+      <button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button>
+    </div>
+    <div id="logResult" class="result-box">
+      <div id="logSummary" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="logList" class="reasons"></ul>
+    </div>
+  </section>
+
+  <!-- 4. Password Generator, Breach Checker & Code Guard -->
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড জেনারেটর, ব্রিচ চেকার ও কোড গার্ড</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন (শক্তি ও ডেটা লিক চেক করতে)..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক (Breach) চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড তৈরি</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+    <h2 style="font-size:1.05rem;">সোর্স কোড নিরাপত্তা স্ক্যান</h2>
+    <textarea id="codeInput" maxlength="10000" placeholder='const password = "admin123"; eval(userInput);'></textarea>
+    <button id="checkCodeBtn">কোড নিরাপত্তা চেক করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <!-- 5. History Dashboard & Checklist -->
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি ও সিকিউরিটি ড্যাশবোর্ড</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div id="statTotal" class="stat-num">0</div><div>মোট স্ক্যান</div></div>
+      <div class="stat-card"><div id="statHigh" class="stat-num" style="color:var(--danger);">0</div><div>উচ্চ ঝুঁকি</div></div>
+      <div class="stat-card"><div id="statSafe" class="stat-num" style="color:var(--safe);">0</div><div>নিরাপদ</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="danger" id="clearHistoryBtn" style="font-size:0.85rem;">হিস্ট্রি মুছে ফেলুন</button>
+    </div>
+    <div id="historyList" class="result-box" style="display:block; max-height:220px; overflow-y:auto;"></div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+    <h2 style="font-size:1.05rem;">ব্যক্তিগত সাইবার সুরক্ষা চেকলিস্ট</h2>
+    <div class="progress-wrap"><div id="checkProgress" class="progress-bar"></div></div>
+    <label style="display:block; margin:6px 0;"><input type="checkbox" class="sec-check" /> সব অ্যাকাউন্টে 2FA চালু করেছি</label>
+    <label style="display:block; margin:6px 0;"><input type="checkbox" class="sec-check" /> কখনোই OTP বা পিন কারো সাথে শেয়ার করি না</label>
+    <label style="display:block; margin:6px 0;"><input type="checkbox" class="sec-check" /> অজানা QR বা শর্ট লিংকে সরাসরি ক্লিক করি না</label>
+    <label style="display:block; margin:6px 0;"><input type="checkbox" class="sec-check" /> প্রতিটি গুরুত্বপূর্ণ অ্যাকাউন্টে আলাদা পাসওয়ার্ড ব্যবহার করি</label>
+  </section>
+
+  <!-- 6. Emergency Cyber Helpline -->
+  <section id="helpline" class="panel">
+    <h2>জরুরি সাইবার হেল্পলাইন ও করণীয়</h2>
+    <p class="desc">যদি ভুল করে ফিশিং লিংকে ক্লিক করে ফেলেন বা OTP/পিন দিয়ে দেন, সাথে সাথে নিচের পদক্ষেপ নিন:</p>
+    <ul class="manual-list">
+      <li><b>১. দ্রুত পাসওয়ার্ড ও পিন পরিবর্তন:</b> আক্রান্ত অ্যাকাউন্ট (বিকাশ, নগদ, Gmail, Facebook) থেকে সাথে সাথে পিন/পাসওয়ার্ড পরিবর্তন করুন।</li>
+      <li><b>২. ডিভাইস লগআউট:</b> অন্য সব অচেনা ডিভাইস থেকে সেশন লগআউট করে দিন এবং 2FA চালু করুন।</li>
+      <li><b>৩. আর্থিক প্রতারণা হলে:</b> সংশ্লিষ্ট মোবাইল ব্যাংকিং বা ব্যাংকের অফিসিয়াল হেল্পলাইনে কল করে অ্যাকাউন্ট সাময়িকভাবে লক করুন।</li>
+      <li><b>৪. বাংলাদেশ জরুরি সহায়তা:</b> জাতীয় জরুরি সেবা <b>৯৯৯</b> অথবা নিকটস্থ থানায় স্ক্রিনশটসহ জিডি (GD) করুন।</li>
+    </ul>
+  </section>
+
+  <!-- 7. User Manual -->
+  <section id="manual" class="panel">
+    <h2>ইউজার ম্যানুয়াল (User Manual)</h2>
+    <ul class="manual-list">
+      <li><b>লগইন:</b> অ্যাপটি ব্যবহারের জন্য Google অথবা Facebook অ্যাকাউন্ট দিয়ে লগইন করুন।</li>
+      <li><b>ফিশিং চেক:</b> সন্দেহজনক লিংক বা মেসেজ পেস্ট করে <b>স্ক্যান করুন</b> চাপুন।</li>
+      <li><b>QR প্রটেক্টর:</b> ক্যামেরা বা ছবি দিয়ে QR স্ক্যান করলে সেটি আগে ফিশিং স্ক্যানারে চেক হবে।</li>
+      <li><b>পাসওয়ার্ড ব্রিচ চেক:</b> নিরাপদ SHA-1 k-Anonymity পদ্ধতিতে চেক করে আপনার পাসওয়ার্ড আগে কোনো ডেটা লিকে ফাঁস হয়েছে কি না (আসল পাসওয়ার্ড কোথাও পাঠানো হয় না)।</li>
+      <li><b>SSH লগ:</b> লগ পেস্ট করে ফায়ারওয়াল রুল তৈরি ও CSV রিপোর্ট ডাউনলোড করুন।</li>
+    </ul>
+  </section>
+</main>
+
+<!-- Firebase SDK (Google & Facebook Auth Ready) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, FacebookAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  let auth = null;
+  const authStatus = document.getElementById("authStatus");
+  try {
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      onAuthStateChanged(auth, user => {
+        if (user) unlockApp(user.displayName || user.email || "Authenticated User");
+      });
+    }
+  } catch (e) {
+    authStatus.textContent = "Firebase কনফিগারেশন সম্পন্ন হলে লাইভ লগইন চালু হবে।";
+  }
+
+  function unlockApp(name) {
+    document.getElementById("authGate").style.display = "none";
+    document.getElementById("mainNav").style.display = "flex";
+    document.getElementById("appMain").style.display = "block";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+    document.getElementById("userLabel").textContent = "👤 " + name;
+    resetIdleTimer();
+  }
+
+  document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+    if (!auth) { authStatus.textContent = "লাইভ Google লগইনের জন্য কোডে আপনার firebaseConfig বসান।"; return; }
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { authStatus.textContent = "Google লগইন ব্যর্থ: " + e.message; }
+  });
+  document.getElementById("facebookLoginBtn").addEventListener("click", async () => {
+    if (!auth) { authStatus.textContent = "লাইভ Facebook লগইনের জন্য কোডে আপনার firebaseConfig বসান।"; return; }
+    try { await signInWithPopup(auth, new FacebookAuthProvider()); } catch (e) { authStatus.textContent = "Facebook লগইন ব্যর্থ: " + e.message; }
+  });
+  document.getElementById("localPreviewBtn").addEventListener("click", () => unlockApp("Demo Mode"));
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    if (auth) await signOut(auth).catch(() => {});
+    location.reload();
+  });
+
+  let idleTimer;
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => location.reload(), 15 * 60 * 1000);
+  }
+  ["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, resetIdleTimer));
+</script>
+
+<script>
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    document.getElementById("themeBtn").textContent = document.body.classList.contains("light") ? "🌙" : "☀️";
+  });
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav button, .panel").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+  document.getElementById("langSelect").addEventListener("change", e => {
+    document.documentElement.dir = e.target.value === "ar" ? "rtl" : "ltr";
+  });
+
+  // Scan History Storage (Local Only)
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem("shurokkha_history") || "[]"); } catch { return []; }
+  }
+  function saveHistory(text, score) {
+    const h = getHistory();
+    h.unshift({ text: text.slice(0, 120), score, time: new Date().toLocaleTimeString() });
+    localStorage.setItem("shurokkha_history", JSON.stringify(h.slice(0, 30)));
+    renderHistory();
+  }
+  function renderHistory() {
+    const h = getHistory();
+    document.getElementById("statTotal").textContent = h.length;
+    document.getElementById("statHigh").textContent = h.filter(x => x.score >= 55).length;
+    document.getElementById("statSafe").textContent = h.filter(x => x.score < 25).length;
+    const list = document.getElementById("historyList");
+    list.textContent = "";
+    if (!h.length) { list.textContent = "এখনো কোনো স্ক্যান হিস্ট্রি নেই।"; return; }
+    h.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.textContent = `[${item.time}] স্কোর ${item.score}/100 — ${item.text}`;
+      list.appendChild(div);
+    });
+  }
+  document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+    localStorage.re
+    <!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড প্রো (Shurokkha Shield Pro) — গ্লোবাল সাইবার নিরাপত্তা স্যুট</title>
+  <meta name="description" content="১০০% লোকাল ও প্রাইভেসি-ফার্স্ট অ্যাডভান্সড বাংলা ডিফেন্সিভ সাইবার নিরাপত্তা স্যুট।" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root, [data-theme="dark"] {
+      --background: #0f172a; --foreground: #f8fafc; --card: #1e293b;
+      --border: #334155; --card-border: #334155; --muted-foreground: #94a3b8;
+      --primary: #3b82f6; --primary-foreground: #ffffff;
+      --success: #22c55e; --warning: #f59e0b; --error: #ef4444; --accent: #8b5cf6;
+    }
+    [data-theme="light"] {
+      --background: #f1f5f9; --foreground: #0f172a; --card: #ffffff;
+      --border: #cbd5e1; --card-border: #e2e8f0; --muted-foreground: #475569;
+      --primary: #2563eb; --primary-foreground: #ffffff;
+      --success: #16a34a; --warning: #d97706; --error: #dc2626; --accent: #7c3aed;
+    }
+    html, body { min-height: 100%; transition: background-color 0.2s, color 0.2s; }
+    .tab-btn { transition: 0.16s; border-bottom: 2px solid transparent; }
+    .tab-btn[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+    .badge-safe { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .badge-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); }
+    .badge-danger { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 35%, transparent); }
+    .badge-info { background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); }
+    .card-surface { background: var(--card); border: 1px solid var(--border); }
+    .sub-surface { background: color-mix(in srgb, var(--foreground) 4%, transparent); border: 1px solid var(--card-border); }
+    .input-base { background: var(--background); color: var(--foreground); border: 1px solid var(--border); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+    .btn-secondary { background: color-mix(in srgb, var(--foreground) 6%, transparent); color: var(--foreground); border: 1px solid var(--border); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6">
+        <div class="flex items-center justify-between gap-2 py-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" style="background:color-mix(in srgb, var(--primary) 14%, transparent); color:var(--primary);">🛡️</div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm sm:text-base truncate flex items-center gap-1.5">
+                সুরক্ষা শিল্ড <span class="badge-info text-[10px] px-1.5 py-0.5 rounded font-semibold">PRO</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">গ্লোবাল থ্রেট লাইব্রেরি · এরর-ফ্রি</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="theme-toggle-btn" type="button" class="btn-secondary px-2 py-1 rounded-lg text-xs">☀️ লাইট</button>
+            <button id="header-score-btn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs font-semibold text-[var(--primary)]">০%</button>
+          </div>
+        </div>
+        <nav class="flex gap-1 overflow-x-auto no-scrollbar -mb-px text-xs sm:text-sm">
+          <button type="button" role="tab" aria-selected="true" data-tab="overview" class="tab-btn whitespace-nowrap px-3 py-2 text-[var(--muted-foreground)]">হোম</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="phishing" class="tab-btn whitespace-nowrap px-3 py-2 text-[var(--muted-foreground)]">ফিশিং</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="search" class="tab-btn whitespace-nowrap px-3 py-2 text-[var(--muted-foreground)]">Google সার্চ</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="logs" class="tab-btn whitespace-nowrap px-3 py-2 text-[var(--muted-foreground)]">লগ মনিটর</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="guard" class="tab-btn whitespace-nowrap px-3 py-2 text-[var(--muted-foreground)]">পাসওয়ার্ড ও কোড</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+      <!-- OVERVIEW -->
+      <section id="panel-overview" class="space-y-4">
+        <div class="card-surface rounded-xl p-5 space-y-2">
+          <h1 class="text-lg sm:text-xl font-bold">নিরাপদ ডিজিটাল জীবনের অ্যাডভান্সড প্রতিরক্ষা</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            আপনার আগের সব মডিউলের সাথে নতুন <strong>Google নিরাপদ সার্চ ইঞ্জিন</strong>, বড় <strong>ওয়ার্ল্ডওয়াইড থ্রেট লাইব্রেরি</strong> এবং <strong>মোবাইল UI ফিক্স</strong> যুক্ত করা হয়েছে।
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button data-goto="phishing" class="card-surface rounded-xl p-4 text-left space-y-1"><div class="font-semibold text-sm">ফিশিং ও স্ক্যাম</div><div class="text-xs text-[var(--muted-foreground)]">লিংক ও মেসেজ চেক</div></button>
+          <button data-goto="search" class="card-surface rounded-xl p-4 text-left space-y-1"><div class="font-semibold text-sm">Google সার্চ ইঞ্জিন</div><div class="text-xs text-[var(--muted-foreground)]">লাইভ গুগল যাচাই</div></button>
+          <button data-goto="logs" class="card-surface rounded-xl p-4 text-left space-y-1"><div class="font-semibold text-sm">লগ মনিটর</div><div class="text-xs text-[var(--muted-foreground)]">SQLi/XSS/SSH লগ</div></button>
+          <button data-goto="guard" class="card-surface rounded-xl p-4 text-left space-y-1"><div class="font-semibold text-sm">পাসওয়ার্ড ও কোড</div><div class="text-xs text-[var(--muted-foreground)]">এনট্রপি ও বাগ স্ক্যান</div></button>
+        </div>
+      </section>
+
+      <!-- GOOGLE SAFE SEARCH ENGINE -->
+      <section id="panel-search" class="hidden card-surface rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold">🔎 Google লাইভ সিকিউরিটি সার্চ ইঞ্জিন</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">যেকোনো লিংক, ফোন নম্বর বা সাইবার নিরাপত্তা প্রশ্ন লিখে সরাসরি Google ও VirusTotal-এ যাচাই করুন।</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="g-search-input" type="text" placeholder="লিংক, ডোমেইন বা ফোন নম্বর লিখুন..." class="input-base flex-1 rounded-lg px-3.5 py-2.5 text-sm" />
+          <button id="g-search-btn" class="btn-primary rounded-lg px-5 py-2.5 text-sm font-medium shrink-0">Google-এ খুঁজুন</button>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button id="g-scam-check" class="btn-secondary rounded-lg px-3 py-1.5">🚨 Scam/Review চেক (Google)</button>
+          <button id="g-vt-check" class="btn-secondary rounded-lg px-3 py-1.5">🛡️ VirusTotal-এ চেক করুন</button>
+        </div>
+      </section>
+
+      <!-- PHISHING -->
+      <section id="panel-phishing" class="hidden card-surface rounded-xl p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-semibold">ফিশিং ও স্ক্যাম ডিটেক্টর (গ্লোবাল লাইব্রেরি)</h2>
+        <input id="phish-url-input" type="text" placeholder="https://example.com বা সন্দেহজনক মেসেজ..." class="input-base w-full rounded-lg px-3.5 py-2.5 text-sm" />
+        <div class="flex flex-wrap gap-2">
+          <button id="phish-url-scan" class="btn-primary rounded-lg px-5 py-2 text-sm font-medium">স্ক্যান করুন</button>
+          <button id="phish-clear-btn" class="btn-secondary rounded-lg px-3 py-2 text-xs">ক্লিয়ার</button>
+        </div>
+        <div id="phish-result" class="hidden sub-surface rounded-lg p-4 space-y-2 text-xs"></div>
+      </section>
+
+      <!-- LOGS -->
+      <section id="panel-logs" class="hidden card-surface rounded-xl p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-semibold">সিকিউরিটি লগ মনিটর</h2>
+        <textarea id="log-input" rows="5" placeholder="সার্ভার বা SSH লগ পেস্ট করুন..." class="input-base w-full rounded-lg px-3 py-2 text-xs font-mono"></textarea>
+        <button id="log-analyze-btn" class="btn-primary rounded-lg px-5 py-2 text-sm font-medium">লগ বিশ্লেষণ করুন</button>
+        <div id="log-results" class="hidden sub-surface rounded-lg p-4 text-xs"></div>
+      </section>
+
+      <!-- PASSWORD & CODE GUARD -->
+      <section id="panel-guard" class="hidden card-surface rounded-xl p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-semibold">কোড ও পাসওয়ার্ড নিরাপত্তা চেকার</h2>
+        <textarea id="code-input" rows="5" placeholder='const API_KEY = "12345"; el.innerHTML = userInput;' class="input-base w-full rounded-lg px-3 py-2 text-xs font-mono"></textarea>
+        <button id="code-scan-btn" class="btn-primary rounded-lg px-5 py-2 text-sm font-medium">দুর্বলতা স্ক্যান করুন</button>
+        <div id="code-results" class="hidden space-y-2 pt-2"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[var(--border)] bg-[var(--card)] py-3 text-center text-xs text-[var(--muted-foreground)]">
+      সুরক্ষা শিল্ড প্রো — ১০০% লোকাল ও প্রাইভেসি-ফার্স্ট ডিফেন্সিভ স্যুট
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      themeBtn.onclick = () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeBtn.textContent = next === 'dark' ? '☀️ লাইট' : '🌙 ডার্ক';
+      };
+
+      const tabs = document.querySelectorAll('[role="tab"]');
+      const panels = ['overview','phishing','search','logs','guard'];
+      function showTab(name) {
+        tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'));
+        panels.forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+      }
+      tabs.forEach(t => t.onclick = () => showTab(t.dataset.tab));
+      document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => showTab(b.dataset.goto));
+
+      // Google Safe Search Engine
+      const gIn = document.getElementById('g-search-input');
+      document.getElementById('g-search-btn').onclick = () => {
+        const q = gIn.value.trim(); if (!q) return;
+        window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener,noreferrer');
+      };
+      document.getElementById('g-scam-check').onclick = () => {
+        const q = gIn.value.trim(); if (!q) return;
+        window.open('https://www.google.com/search?q=' + encodeURIComponent(q + ' scam OR phishing OR review'), '_blank', 'noopener,noreferrer');
+      };
+      document.getElementById('g-vt-check').onclick = () => {
+        const q = gIn.value.trim(); if (!q) return;
+        window.open('https://www.virustotal.com/gui/search/' + encodeURIComponent(q), '_blank', 'noopener,noreferrer');
+      };
+
+      // Phishing Scanner
+      document.getElementById('phish-url-scan').onclick = () => {
+        const val = document.getElementById('phish-url-input').value.trim(); if (!val) return;
+        let score = 0, reasons = [];
+        if (/javascript:|data:/i.test(val)) { score += 80; reasons.push('বিপজ্জনক প্রোটোকল শনাক্ত হয়েছে।'); }
+        if (/http:\/\//i.test(val)) { score += 20; reasons.push('অনিরাপদ HTTP সংযোগ।'); }
+        if (/(bkash|nagad|rocket|paypal|binance|metamask|google|facebook|otp|verify|login|free|bonus|claim)/i.test(val)) { score += 35; reasons.push('সংবেদনশীল ব্র্যান্ড/প্রতারণামূলক শব্দ পাওয়া গেছে।'); }
+        if (/\.(xyz|top|click|tk|ml|ga|cf|gq|zip|cam)/i.test(val)) { score += 25; reasons.push('ফিশিংয়ে ব্যবহৃত ঝুঁকিপূর্ণ ডোমেইন এক্সটেনশন।'); }
+        score = Math.min(100, score);
+        const box = document.getElementById('phish-result'); box.classList.remove('hidden');
+        const cls = score >= 55 ? 'badge-danger' : score >= 25 ? 'badge-warn' : 'badge-safe';
+        box.innerHTML = `<span class="${cls} px-2.5 py-0.5 rounded-full font-semibold">ঝুঁকি স্কোর: ${score}/100</span><div class="mt-2">${reasons.length ? reasons.map(r => '• ' + esc(r)).join('<br>') : 'সাধারণ পরীক্ষায় কোনো স্পষ্ট ঝুঁকি পাওয়া যায়নি।'}</div>`;
+      };
+      document.getElementById('phish-clear-btn').onclick = () => {
+        document.getElementById('phish-url-input').value = '';
+        document.getElementById('phish-result').classList.add('hidden');
+      };
+
+      // Log Monitor
+      document.getElementById('log-analyze-btn').onclick = () => {
+        const lines = document.getElementById('log-input').value.split('\n').filter(Boolean);
+        let hits = 0;
+        lines.forEach(l => { if (/(union select|<script|failed password|\.\.\/|\/etc\/passwd)/i.test(l)) hits++; });
+        const box = document.getElementById('log-results'); box.classList.remove('hidden');
+        box.textContent = `মোট লগ লাইন: ${lines.length} | শনাক্তকৃত হুমকি: ${hits}`;
+      };
+
+      // Code Guard (Fixed Alignment)
+      const rules = [
+        { sev: 'ক্রিটিক্যাল', cls: 'badge-danger', title: 'Hardcoded Secret / API Key', fix: '.env বা Secret Manager ব্যবহার করুন।', re: /(api[_-]?key|secret|password)\s*[:=]\s*['"`]/i },
+        { sev: 'ক্রিটিক্যাল', cls: 'badge-danger', title: 'SQL Injection ঝুঁকি', fix: 'Parameterized Query ব্যবহার করুন।', re: /(SELECT|INSERT|UPDATE|DELETE).*(\+|\$\{)/i },
+        { sev: 'উচ্চ', cls: 'badge-warn', title: 'DOM XSS / Code Injection', fix: 'textContent ব্যবহার করুন; innerHTML/eval() পরিহার করুন।', re: /(innerHTML|eval\(|document\.write)/i },
+        { sev: 'মাঝারি', cls: 'badge-info', title: 'Debug মোড চালু', fix: 'প্রোডাকশনে DEBUG=false করুন।', re: /DEBUG\s*=\s*true/i }
+      ];
+      document.getElementById('code-scan-btn').onclick = () => {
+        const c = document.getElementById('code-input').value, out = document.getElementById('code-results');
+        if (!c.trim()) return; out.classList.remove('hidden');
+        const found = rules.filter(r => r.re.test(c));
+        out.innerHTML = found.length === 0
+          ? '<div class="sub-surface rounded-lg p-3 text-xs"><span class="badge-safe px-2 py-0.5 rounded-full mr-2">ভালো</span>কোনো দুর্বলতা পাওয়া যায়নি।</div>'
+          : found.map(f => `<div class="sub-surface rounded-lg p-3 space-y-1 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="${f.cls} px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">${f.sev}</span>
+                <span class="font-semibold">${esc(f.title)}</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">সমাধান: ${esc(f.fix)}</p>
+            </div>`).join('');
+      };
+    })();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Global Cyber Defence</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981; --border: #1f2937;
+    }
+    body.light { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    #authGate { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 20px; text-align: center; }
+    .auth-btn { width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+    .btn-google { background: #fff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .btn-bio { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea { font-family: inherit; font-size: 0.93rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 11px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 11px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+    main { max-width: 920px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input[type="text"], input[type="password"], textarea, select.full { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 100px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    .helpline-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .helpline-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .history-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.2rem;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc">সুরক্ষিত প্রবেশের জন্য Google, Facebook অথবা বায়োমেট্রিক লক ব্যবহার করুন।</p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook দিয়ে প্রবেশ করুন</button>
+    <button id="bioLoginBtn" class="auth-btn btn-bio">👆 বায়োমেট্রিক চেক</button>
+    <p id="authStatus" style="margin-top:10px; font-size:0.84rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span>🛡️</span><span>সুরক্ষা শিল্ড</span><span class="badge">MASTER PRO</span></div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.8rem; color:var(--safe);"></span>
+    <select id="langSelect"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.8rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং স্ক্যানার</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="footprint">ডিজিটাল ফুটপ্রিন্ট</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="logs">SSH লগ</button>
+  <button data-tab="helpline">হেল্পলাইন</button>
+  <button data-tab="history">হিস্ট্রি</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span><span class="pill">✔ Zero-XSS</span><span class="pill">✔ QR Isolation</span><span class="pill">✔ Auto-Lock</span>
+  </div>
+
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">ছবি আপলোড <input type="file" id="qrFileInput" accept="image/*" style="display:none;" /></label>
+    </div>
+    <div id="qr-reader"></div>
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য লিংক লিখুন..." style="margin-top:12px;" />
+    <button id="qrGenBtn">QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <section id="footprint" class="panel">
+    <h2>ডিজিটাল ফুটপ্রিন্ট ও ডিভাইস রেকর্ড</h2>
+    <button id="auditBtn">আমার ডিজিটাল ফুটপ্রিন্ট দেখুন</button>
+    <div id="footprintResult" class="result-box"></div>
+  </section>
+
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড গার্ড ও কোড স্ক্যানার</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <textarea id="codeInput" maxlength="15000" placeholder="JavaScript, Python, PHP, SQL, C++ কোড পেস্ট করুন..." style="margin-top:12px;"></textarea>
+    <button id="checkCodeBtn">কোড স্ক্যান করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row"><button id="analyzeLogBtn">বিশ্লেষণ করুন</button><button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button></div>
+    <div id="logResult" class="result-box"><div id="logSummary" style="font-weight:600;"></div><ul id="logList" class="reasons"></ul></div>
+  </section>
+
+  <section id="helpline" class="panel">
+    <h2>দেশভিত্তিক অফিসিয়াল সাইবার হেল্পলাইন</h2>
+    <select id="countrySelect" class="full">
+      <option value="BD">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+      <option value="IN">🇮🇳 ভারত (India)</option>
+      <option value="US">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+      <option value="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+      <option value="SA">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+    </select>
+    <div id="helplineBox" class="helpline-card"></div>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি</h2>
+    <button class="danger" id="clearHistoryBtn" style="margin-bottom:10px;">হিস্ট্রি মুছুন</button>
+    <div id="historyList" class="result-box" style="display:block; max-height:240px; overflow-y:auto;"></div>
+  </section>
+</main>
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Global Cyber Defence</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981; --border: #1f2937;
+    }
+    body.light { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    #authGate { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 20px; text-align: center; }
+    .auth-btn { width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+    .btn-google { background: #fff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .btn-bio { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea { font-family: inherit; font-size: 0.93rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 11px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 11px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+    main { max-width: 920px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input[type="text"], input[type="password"], textarea, select.full { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 100px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    .helpline-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .helpline-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .history-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.2rem;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc">সুরক্ষিত প্রবেশের জন্য Google, Facebook অথবা বায়োমেট্রিক লক ব্যবহার করুন।</p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook দিয়ে প্রবেশ করুন</button>
+    <button id="bioLoginBtn" class="auth-btn btn-bio">👆 বায়োমেট্রিক চেক</button>
+    <p id="authStatus" style="margin-top:10px; font-size:0.84rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span>🛡️</span><span>সুরক্ষা শিল্ড</span><span class="badge">MASTER PRO</span></div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.8rem; color:var(--safe);"></span>
+    <select id="langSelect"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.8rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং স্ক্যানার</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="footprint">ডিজিটাল ফুটপ্রিন্ট</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="logs">SSH লগ</button>
+  <button data-tab="helpline">হেল্পলাইন</button>
+  <button data-tab="history">হিস্ট্রি</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span><span class="pill">✔ Zero-XSS</span><span class="pill">✔ QR Isolation</span><span class="pill">✔ Auto-Lock</span>
+  </div>
+
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">ছবি আপলোড <input type="file" id="qrFileInput" accept="image/*" style="display:none;" /></label>
+    </div>
+    <div id="qr-reader"></div>
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য লিংক লিখুন..." style="margin-top:12px;" />
+    <button id="qrGenBtn">QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <section id="footprint" class="panel">
+    <h2>ডিজিটাল ফুটপ্রিন্ট ও ডিভাইস রেকর্ড</h2>
+    <button id="auditBtn">আমার ডিজিটাল ফুটপ্রিন্ট দেখুন</button>
+    <div id="footprintResult" class="result-box"></div>
+  </section>
+
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড গার্ড ও কোড স্ক্যানার</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <textarea id="codeInput" maxlength="15000" placeholder="JavaScript, Python, PHP, SQL, C++ কোড পেস্ট করুন..." style="margin-top:12px;"></textarea>
+    <button id="checkCodeBtn">কোড স্ক্যান করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row"><button id="analyzeLogBtn">বিশ্লেষণ করুন</button><button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button></div>
+    <div id="logResult" class="result-box"><div id="logSummary" style="font-weight:600;"></div><ul id="logList" class="reasons"></ul></div>
+  </section>
+
+  <section id="helpline" class="panel">
+    <h2>দেশভিত্তিক অফিসিয়াল সাইবার হেল্পলাইন</h2>
+    <select id="countrySelect" class="full">
+      <option value="BD">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+      <option value="IN">🇮🇳 ভারত (India)</option>
+      <option value="US">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+      <option value="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+      <option value="SA">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+    </select>
+    <div id="helplineBox" class="helpline-card"></div>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি</h2>
+    <button class="danger" id="clearHistoryBtn" style="margin-bottom:10px;">হিস্ট্রি মুছুন</button>
+    <div id="historyList" class="result-box" style="display:block; max-height:240px; overflow-y:auto;"></div>
+  </section>
+</main>
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Global Cyber Defence</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981; --border: #1f2937;
+    }
+    body.light { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    #authGate { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 20px; text-align: center; }
+    .auth-btn { width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+    .btn-google { background: #fff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .btn-bio { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea { font-family: inherit; font-size: 0.93rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 11px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 11px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+    main { max-width: 920px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input[type="text"], input[type="password"], textarea, select.full { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 100px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    .helpline-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .helpline-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .history-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.2rem;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc">সুরক্ষিত প্রবেশের জন্য Google, Facebook অথবা বায়োমেট্রিক লক ব্যবহার করুন।</p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook দিয়ে প্রবেশ করুন</button>
+    <button id="bioLoginBtn" class="auth-btn btn-bio">👆 বায়োমেট্রিক চেক</button>
+    <p id="authStatus" style="margin-top:10px; font-size:0.84rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span>🛡️</span><span>সুরক্ষা শিল্ড</span><span class="badge">MASTER PRO</span></div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.8rem; color:var(--safe);"></span>
+    <select id="langSelect"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.8rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং স্ক্যানার</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="footprint">ডিজিটাল ফুটপ্রিন্ট</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="logs">SSH লগ</button>
+  <button data-tab="helpline">হেল্পলাইন</button>
+  <button data-tab="history">হিস্ট্রি</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span><span class="pill">✔ Zero-XSS</span><span class="pill">✔ QR Isolation</span><span class="pill">✔ Auto-Lock</span>
+  </div>
+
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">ছবি আপলোড <input type="file" id="qrFileInput" accept="image/*" style="display:none;" /></label>
+    </div>
+    <div id="qr-reader"></div>
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য লিংক লিখুন..." style="margin-top:12px;" />
+    <button id="qrGenBtn">QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <section id="footprint" class="panel">
+    <h2>ডিজিটাল ফুটপ্রিন্ট ও ডিভাইস রেকর্ড</h2>
+    <button id="auditBtn">আমার ডিজিটাল ফুটপ্রিন্ট দেখুন</button>
+    <div id="footprintResult" class="result-box"></div>
+  </section>
+
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড গার্ড ও কোড স্ক্যানার</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <textarea id="codeInput" maxlength="15000" placeholder="JavaScript, Python, PHP, SQL, C++ কোড পেস্ট করুন..." style="margin-top:12px;"></textarea>
+    <button id="checkCodeBtn">কোড স্ক্যান করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row"><button id="analyzeLogBtn">বিশ্লেষণ করুন</button><button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button></div>
+    <div id="logResult" class="result-box"><div id="logSummary" style="font-weight:600;"></div><ul id="logList" class="reasons"></ul></div>
+  </section>
+
+  <section id="helpline" class="panel">
+    <h2>দেশভিত্তিক অফিসিয়াল সাইবার হেল্পলাইন</h2>
+    <select id="countrySelect" class="full">
+      <option value="BD">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+      <option value="IN">🇮🇳 ভারত (India)</option>
+      <option value="US">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+      <option value="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+      <option value="SA">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+    </select>
+    <div id="helplineBox" class="helpline-card"></div>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি</h2>
+    <button class="danger" id="clearHistoryBtn" style="margin-bottom:10px;">হিস্ট্রি মুছুন</button>
+    <div id="historyList" class="result-box" style="display:block; max-height:240px; overflow-y:auto;"></div>
+  </section>
+</main>
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Global Cyber Defence</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981; --border: #1f2937;
+    }
+    body.light { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    #authGate { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 20px; text-align: center; }
+    .auth-btn { width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+    .btn-google { background: #fff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .btn-bio { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea { font-family: inherit; font-size: 0.93rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 11px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 11px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+    main { max-width: 920px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input[type="text"], input[type="password"], textarea, select.full { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 100px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    .helpline-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .helpline-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .history-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.2rem;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc">সুরক্ষিত প্রবেশের জন্য Google, Facebook অথবা বায়োমেট্রিক লক ব্যবহার করুন।</p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook দিয়ে প্রবেশ করুন</button>
+    <button id="bioLoginBtn" class="auth-btn btn-bio">👆 বায়োমেট্রিক চেক</button>
+    <p id="authStatus" style="margin-top:10px; font-size:0.84rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span>🛡️</span><span>সুরক্ষা শিল্ড</span><span class="badge">MASTER PRO</span></div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.8rem; color:var(--safe);"></span>
+    <select id="langSelect"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.8rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং স্ক্যানার</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="footprint">ডিজিটাল ফুটপ্রিন্ট</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="logs">SSH লগ</button>
+  <button data-tab="helpline">হেল্পলাইন</button>
+  <button data-tab="history">হিস্ট্রি</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span><span class="pill">✔ Zero-XSS</span><span class="pill">✔ QR Isolation</span><span class="pill">✔ Auto-Lock</span>
+  </div>
+
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">ছবি আপলোড <input type="file" id="qrFileInput" accept="image/*" style="display:none;" /></label>
+    </div>
+    <div id="qr-reader"></div>
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য লিংক লিখুন..." style="margin-top:12px;" />
+    <button id="qrGenBtn">QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <section id="footprint" class="panel">
+    <h2>ডিজিটাল ফুটপ্রিন্ট ও ডিভাইস রেকর্ড</h2>
+    <button id="auditBtn">আমার ডিজিটাল ফুটপ্রিন্ট দেখুন</button>
+    <div id="footprintResult" class="result-box"></div>
+  </section>
+
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড গার্ড ও কোড স্ক্যানার</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <textarea id="codeInput" maxlength="15000" placeholder="JavaScript, Python, PHP, SQL, C++ কোড পেস্ট করুন..." style="margin-top:12px;"></textarea>
+    <button id="checkCodeBtn">কোড স্ক্যান করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row"><button id="analyzeLogBtn">বিশ্লেষণ করুন</button><button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button></div>
+    <div id="logResult" class="result-box"><div id="logSummary" style="font-weight:600;"></div><ul id="logList" class="reasons"></ul></div>
+  </section>
+
+  <section id="helpline" class="panel">
+    <h2>দেশভিত্তিক অফিসিয়াল সাইবার হেল্পলাইন</h2>
+    <select id="countrySelect" class="full">
+      <option value="BD">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+      <option value="IN">🇮🇳 ভারত (India)</option>
+      <option value="US">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+      <option value="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+      <option value="SA">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+    </select>
+    <div id="helplineBox" class="helpline-card"></div>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি</h2>
+    <button class="danger" id="clearHistoryBtn" style="margin-bottom:10px;">হিস্ট্রি মুছুন</button>
+    <div id="historyList" class="result-box" style="display:block; max-height:240px; overflow-y:auto;"></div>
+  </section>
+</main>
+<!DOCTYPE html>
+<html lang="bn" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষা শিল্ড MASTER PRO | Global Cyber Defence</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://*.fbcdn.net; connect-src 'self' https://api.pwnedpasswords.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.facebook.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16; --card: #111827; --text: #f3f4f6; --muted: #9ca3af;
+      --accent: #3b82f6; --danger: #ef4444; --warning: #f59e0b; --safe: #10b981; --border: #1f2937;
+    }
+    body.light { --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #475569; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    #authGate { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 420px; width: 100%; padding: 26px 20px; text-align: center; }
+    .auth-btn { width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+    .btn-google { background: #fff; color: #111827; }
+    .btn-facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .btn-bio { background: #10b981; color: #fff; border-color: #10b981; }
+    .btn-demo { background: transparent; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+    .badge { background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, button, input, textarea { font-family: inherit; font-size: 0.93rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 11px; }
+    button { cursor: pointer; background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    button.danger { background: var(--danger); }
+    nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+    nav button { white-space: nowrap; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 6px 11px; }
+    nav button.active { background: rgba(59,130,246,0.15); color: var(--accent); border-color: var(--accent); }
+    main { max-width: 920px; margin: 16px auto; padding: 0 14px; display: none; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input[type="text"], input[type="password"], textarea, select.full { width: 100%; margin-bottom: 10px; }
+    textarea { min-height: 100px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .result-box { margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); display: none; }
+    .risk-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .risk-safe { background: rgba(16,185,129,0.2); color: var(--safe); }
+    .risk-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .risk-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+    ul.reasons { margin: 8px 0 0 18px; font-size: 0.92rem; line-height: 1.7; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 0.78rem; }
+    .pill { background: rgba(16,185,129,0.12); color: var(--safe); padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(16,185,129,0.3); }
+    .helpline-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .helpline-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    #qr-reader { width: 100%; max-width: 340px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+    #qr-output { margin: 12px auto 0; background: #fff; padding: 12px; border-radius: 10px; width: fit-content; display: none; }
+    .history-item { padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div id="authGate">
+  <div class="auth-card">
+    <div style="font-size:2.2rem;">🛡️</div>
+    <h2>সুরক্ষা শিল্ড <span class="badge">MASTER PRO</span></h2>
+    <p class="desc">সুরক্ষিত প্রবেশের জন্য Google, Facebook অথবা বায়োমেট্রিক লক ব্যবহার করুন।</p>
+    <button id="googleLoginBtn" class="auth-btn btn-google">🔵 Google দিয়ে প্রবেশ করুন</button>
+    <button id="facebookLoginBtn" class="auth-btn btn-facebook">📘 Facebook দিয়ে প্রবেশ করুন</button>
+    <button id="bioLoginBtn" class="auth-btn btn-bio">👆 বায়োমেট্রিক চেক</button>
+    <p id="authStatus" style="margin-top:10px; font-size:0.84rem; color:var(--warning);"></p>
+    <button id="localPreviewBtn" class="auth-btn btn-demo">টেস্টিং মোড (ডেমো ভিউ)</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand"><span>🛡️</span><span>সুরক্ষা শিল্ড</span><span class="badge">MASTER PRO</span></div>
+  <div class="controls">
+    <span id="userLabel" style="font-size:0.8rem; color:var(--safe);"></span>
+    <select id="langSelect"><option value="bn">বাংলা</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <button class="secondary" id="themeBtn">☀️</button>
+    <button class="danger" id="logoutBtn" style="display:none; padding:6px 10px; font-size:0.8rem;">লগআউট</button>
+  </div>
+</header>
+
+<nav id="mainNav" style="display:none;">
+  <button class="active" data-tab="phishing">ফিশিং স্ক্যানার</button>
+  <button data-tab="qr">QR প্রটেক্টর</button>
+  <button data-tab="footprint">ডিজিটাল ফুটপ্রিন্ট</button>
+  <button data-tab="pass">পাসওয়ার্ড ও কোড</button>
+  <button data-tab="logs">SSH লগ</button>
+  <button data-tab="helpline">হেল্পলাইন</button>
+  <button data-tab="history">হিস্ট্রি</button>
+</nav>
+
+<main id="appMain">
+  <div class="status-bar">
+    <span class="pill">✔ CSP Firewall</span><span class="pill">✔ Zero-XSS</span><span class="pill">✔ QR Isolation</span><span class="pill">✔ Auto-Lock</span>
+  </div>
+
+  <section id="phishing" class="panel active">
+    <h2>ফিশিং লিংক ও স্ক্যাম মেসেজ ডিটেক্টর</h2>
+    <input type="text" id="urlInput" maxlength="2000" placeholder="https://example.com বা মেসেজ লিখুন..." />
+    <div class="btn-row">
+      <button id="scanBtn">স্ক্যান করুন</button>
+      <button class="secondary" id="clearUrlBtn">ক্লিয়ার</button>
+      <button class="secondary" id="demoScamBtn">নকল বিকাশ টেস্ট</button>
+    </div>
+    <div id="phishResult" class="result-box">
+      <div id="riskBadge" class="risk-badge"></div>
+      <div id="riskScoreText" style="font-weight:600; margin-bottom:6px;"></div>
+      <ul id="riskReasons" class="reasons"></ul>
+    </div>
+  </section>
+
+  <section id="qr" class="panel">
+    <h2>নিরাপদ QR কোড স্ক্যানার ও জেনারেটর</h2>
+    <div class="btn-row">
+      <button id="startCamBtn">ক্যামেরা চালু</button>
+      <button class="secondary" id="stopCamBtn">বন্ধ করুন</button>
+      <label class="secondary" style="padding:8px 12px; border-radius:8px; cursor:pointer;">ছবি আপলোড <input type="file" id="qrFileInput" accept="image/*" style="display:none;" /></label>
+    </div>
+    <div id="qr-reader"></div>
+    <input type="text" id="qrGenInput" maxlength="500" placeholder="QR তৈরির জন্য লিংক লিখুন..." style="margin-top:12px;" />
+    <button id="qrGenBtn">QR তৈরি করুন</button>
+    <div id="qr-output"></div>
+  </section>
+
+  <section id="footprint" class="panel">
+    <h2>ডিজিটাল ফুটপ্রিন্ট ও ডিভাইস রেকর্ড</h2>
+    <button id="auditBtn">আমার ডিজিটাল ফুটপ্রিন্ট দেখুন</button>
+    <div id="footprintResult" class="result-box"></div>
+  </section>
+
+  <section id="pass" class="panel">
+    <h2>পাসওয়ার্ড গার্ড ও কোড স্ক্যানার</h2>
+    <input type="password" id="passInput" maxlength="128" placeholder="পাসওয়ার্ড লিখুন..." />
+    <div class="btn-row">
+      <button id="checkPassBtn">শক্তি যাচাই</button>
+      <button class="secondary" id="breachCheckBtn">ডেটা লিক চেক</button>
+      <button class="secondary" id="genPassBtn">শক্তিশালী পাসওয়ার্ড</button>
+    </div>
+    <div id="passResult" class="result-box"></div>
+    <textarea id="codeInput" maxlength="15000" placeholder="JavaScript, Python, PHP, SQL, C++ কোড পেস্ট করুন..." style="margin-top:12px;"></textarea>
+    <button id="checkCodeBtn">কোড স্ক্যান করুন</button>
+    <div id="codeResult" class="result-box"></div>
+  </section>
+
+  <section id="logs" class="panel">
+    <h2>সার্ভার ও SSH লগ মনিটর</h2>
+    <textarea id="logInput" maxlength="50000" placeholder="Failed password for root from 192.168.1.50 port 44322 ssh2"></textarea>
+    <div class="btn-row"><button id="analyzeLogBtn">বিশ্লেষণ করুন</button><button class="secondary" id="exportCsvBtn">CSV ডাউনলোড</button></div>
+    <div id="logResult" class="result-box"><div id="logSummary" style="font-weight:600;"></div><ul id="logList" class="reasons"></ul></div>
+  </section>
+
+  <section id="helpline" class="panel">
+    <h2>দেশভিত্তিক অফিসিয়াল সাইবার হেল্পলাইন</h2>
+    <select id="countrySelect" class="full">
+      <option value="BD">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+      <option value="IN">🇮🇳 ভারত (India)</option>
+      <option value="US">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+      <option value="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+      <option value="SA">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+    </select>
+    <div id="helplineBox" class="helpline-card"></div>
+  </section>
+
+  <section id="history" class="panel">
+    <h2>স্ক্যান হিস্ট্রি</h2>
+    <button class="danger" id="clearHistoryBtn" style="margin-bottom:10px;">হিস্ট্রি মুছুন</button>
+    <div id="historyList" class="result-box" style="display:block; max-height:240px; overflow-y:auto;"></div>
+  </section>
+</main>
